@@ -1,0 +1,22 @@
+services:
+  evento-uocra:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: "${NODE_ENV:-development}"
+      PORT: "3000"
+      SESSION_SECRET: "${SESSION_SECRET:?Configurá SESSION_SECRET en .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Configurá ADMIN_PASSWORD en .env}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+      DB_PATH: "/app/data/evento.sqlite"
+    volumes:
+      - uocra-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/healthz',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  uocra-data:
